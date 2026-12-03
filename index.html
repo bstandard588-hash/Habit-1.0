@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="bn"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>অভ্যাস ট্র্যাকার</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#2b6fe0"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<style>
+:root{color-scheme:light;--bg:#f1f4f9;--card:#fff;--tx:#161a24;--mut:#667085;--acc:#2b6fe0;--on:#fff;--ok:#1f9d63;--bad:#d64545;--part:#a9c6f7;--fn:#e4e9f2;--line:#d8deea;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0f1218;--card:#181c25;--tx:#eaedf5;--mut:#8f98ad;--acc:#6ea2ff;--on:#08111f;--ok:#3ccf91;--bad:#ff6b6b;--part:#2c4b80;--fn:#232937;--line:#283042}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0f1218;--card:#181c25;--tx:#eaedf5;--mut:#8f98ad;--acc:#6ea2ff;--on:#08111f;--ok:#3ccf91;--bad:#ff6b6b;--part:#2c4b80;--fn:#232937;--line:#283042}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--tx);font:16px/1.4 system-ui,"Noto Sans Bengali","Segoe UI",sans-serif}
+.app{height:100%;max-width:480px;margin:0 auto;display:flex;flex-direction:column}
+main{flex:1;min-height:0;overflow-y:auto;padding:12px}
+button,select,input{font:inherit;color:var(--tx)}
+button{border:0;cursor:pointer;-webkit-tap-highlight-color:transparent;background:var(--fn);border-radius:12px;padding:9px 14px}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+nav{display:grid;grid-template-columns:repeat(3,1fr);background:var(--card);border-top:1px solid var(--line)}
+nav button{border-radius:0;background:none;color:var(--mut);padding:12px 2px 14px;font-size:14px;border-top:3px solid transparent}
+nav button.on{color:var(--acc);border-top-color:var(--acc);font-weight:700}
+.card,.hab{background:var(--card);border-radius:18px;padding:14px;margin-bottom:10px}
+.dh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.dh>b{font-size:20px}
+.dh button{width:44px;height:44px;padding:0;font-size:22px}
+.dh button:disabled{opacity:.35}
+.m{color:var(--mut);font-size:14px}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;cursor:pointer}
+.top .nm{font-size:18px;font-weight:600;word-break:break-word}
+.row2{display:flex;align-items:center;justify-content:flex-end;gap:12px;margin-top:10px}
+.big{width:52px;height:52px;border-radius:50%;padding:0;font-size:24px;color:var(--mut)}
+.big.on{background:var(--ok);color:#fff}
+.st{display:flex;align-items:center;gap:8px}
+.st button{width:44px;height:44px;padding:0;font-size:22px}
+.st .val{width:auto;min-width:60px;font-size:18px;font-weight:700;background:none}
+.pb{height:8px;border-radius:99px;background:var(--fn);overflow:hidden;flex:1}
+.pb i{display:block;height:100%;background:var(--ok);border-radius:99px;transition:width .2s}
+.bad{background:var(--bad);color:#fff}
+.dim{opacity:.55}
+.gr{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.gr div{background:var(--card);border-radius:14px;padding:10px}
+.gr b{display:block;font-size:24px}
+.gr span{font-size:13px;color:var(--mut)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal span{text-align:center;font-size:12px;color:var(--mut)}
+.cd{padding:0;height:38px;border-radius:10px;font-size:14px}
+.cd.ok{background:var(--ok);color:#fff}.cd.pt{background:var(--part)}.cd.bad{background:var(--bad);color:#fff}.cd.fu,.cd.out{opacity:.35}
+.wb{display:flex;gap:6px;align-items:flex-end;height:120px}
+.wb div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px;font-size:12px;color:var(--mut)}
+.wb i{display:block;width:100%;background:var(--acc);border-radius:6px 6px 2px 2px;min-height:3px}
+.ov{position:fixed;inset:0;background:var(--bg);overflow-y:auto;z-index:3;padding:calc(12px + env(safe-area-inset-top,0px)) 12px calc(24px + env(safe-area-inset-bottom,0px))}
+.ov>div{max-width:480px;margin:0 auto}
+label{display:block;margin:12px 0 4px;color:var(--mut);font-size:14px}
+input,select{width:100%;box-sizing:border-box;padding:11px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:17px}
+.pri{background:var(--acc);color:var(--on);font-weight:700}
+.wide{width:100%;padding:12px;margin-top:8px}
+.row{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer}
+#ts{position:fixed;top:calc(env(safe-area-inset-top,0px) + 12px);left:50%;transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:8px 16px;border-radius:999px;font-size:14px;z-index:9;max-width:90%;text-align:center}
+[hidden]{display:none!important}
+</style></head><body>
+<div class="app">
+<main>
+<section id="t_today">
+<div class="dh"><button id="pv" aria-label="আগের দিন">‹</button><div style="text-align:center"><b id="dn" style="font-size:20px"></b><div class="m" id="sm"></div></div><button id="nx" aria-label="পরের দিন">›</button></div>
+<div id="hl"></div>
+<button class="wide pri" id="add">+ নতুন অভ্যাস</button>
+</section>
+<section id="t_stats" hidden>
+<div class="card"><b>গত ৭ দিন</b><p class="m" style="margin:2px 0 10px">সব অভ্যাসের গড় সম্পন্নের হার</p><div class="wb" id="wk"></div></div>
+<div class="card" id="sl"></div>
+</section>
+<section id="t_bk" hidden>
+<div class="card"><b>ব্যাকআপ</b><p class="m">ফাইলে সেভ করে রাখলে ফোন বদলালেও ডেটা ফিরিয়ে আনা যাবে। ফাইলে তোমার অভ্যাসের নাম থাকে, তাই নিরাপদ জায়গায় রেখো।</p><button class="wide pri" id="ex">ব্যাকআপ ফাইল সেভ/শেয়ার করো</button>
+<label for="rf">ব্যাকআপ ফাইল থেকে রিস্টোর</label><input type="file" id="rf" accept=".json,application/json"></div>
+<div class="card"><b>সেটিংস</b><button class="wide" id="bn"></button></div>
+<div class="card"><p class="m">সব ডেটা শুধু এই ফোনের ব্রাউজারে জমা থাকে, কোথাও পাঠানো হয় না। ব্রাউজারের ডেটা মুছলে বা অ্যাপ আনইনস্টল করলে হারিয়ে যাবে, তাই নিয়মিত ব্যাকআপ রেখো।</p></div>
+</section>
+</main>
+<nav><button data-t="today">আজ</button><button data-t="stats">পরিসংখ্যান</button><button data-t="bk">ব্যাকআপ</button></nav>
+</div>
+
+<div class="ov" id="dv" hidden><div>
+<div class="dh"><button id="bk" aria-label="ফিরে যাও">‹</button><b id="dvn" style="flex:1;text-align:center;word-break:break-word"></b><span style="width:44px"></span></div>
+<div id="dvb"></div></div></div>
+
+<div class="ov" id="fm" hidden><div>
+<div class="dh"><b id="ftt"></b></div>
+<label for="fn">নাম</label><input id="fn" maxlength="60" placeholder="যেমন: বই পড়া, পানি খাওয়া">
+<label for="ft">ধরন</label><select id="ft"><option value="yn">হ্যাঁ/না (আজ করেছি কি না)</option><option value="num">সংখ্যার লক্ষ্য (যেমন ৮ গ্লাস)</option><option value="time">সময়ের লক্ষ্য (মিনিট)</option><option value="quit">এড়িয়ে চলা (যেটা ছাড়তে চাই)</option></select>
+<div id="gw"><label for="fg" id="fl">দৈনিক লক্ষ্য</label><input id="fg" type="number" inputmode="decimal" min="1" step="any"></div>
+<div id="uw"><label for="fu">একক (যেমন গ্লাস, পৃষ্ঠা)</label><input id="fu" maxlength="20"></div>
+<label for="fc" id="fcl">শুরুর তারিখ</label><input id="fc" type="date">
+<button class="wide pri" id="fs">সংরক্ষণ</button><button class="wide" id="fx">বাতিল</button>
+</div></div>
+<div id="ts" hidden></div>
+
+<script>
+const $=s=>document.querySelector(s);
+const LS={g:k=>{try{return localStorage.getItem('h-'+k)}catch(e){return null}},s:(k,v)=>{try{localStorage.setItem('h-'+k,v)}catch(e){}}};
+const p2=n=>String(n).padStart(2,'0');
+const key=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());
+const dt=k=>{const[y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d,12)};
+const add=(k,n)=>{const d=dt(k);d.setDate(d.getDate()+n);return key(d)};
+const today=()=>key(new Date());
+let H=[],L={},bn=LS.g('bn')=='1',sel=today(),tab='today',cm=new Date(),cur=null,ed=null;
+try{H=JSON.parse(LS.g('H')||'[]');L=JSON.parse(LS.g('L')||'{}')}catch(e){}
+const save=()=>{LS.s('H',JSON.stringify(H));LS.s('L',JSON.stringify(L))};
+const D=s=>bn?String(s).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]):String(s);
+const WD='রবিবার সোমবার মঙ্গলবার বুধবার বৃহস্পতিবার শুক্রবার শনিবার'.split(' '),WS='র সো ম বু বৃ শু শ'.split(' '),BM='জানুয়ারি ফেব্রুয়ারি মার্চ এপ্রিল মে জুন জুলাই আগস্ট সেপ্টেম্বর অক্টোবর নভেম্বর ডিসেম্বর'.split(' ');
+const toast=m=>{const t=$('#ts');t.textContent=m;t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,2200)};
+const names=(c,a)=>document.querySelectorAll(c+' .nm').forEach((e,i)=>e.textContent=a[i].name);
+
+/* হিসাব */
+const val=(h,k)=>(L[h.id]||{})[k]||0;
+const isSlip=(h,k)=>val(h,k)==-1;
+const numeric=h=>h.type=='num'||h.type=='time';
+const done=(h,k)=>h.type=='quit'?(k>=h.created&&k<=today()&&!isSlip(h,k)):h.type=='yn'?val(h,k)>=1:val(h,k)>=h.goal;
+const part=(h,k)=>numeric(h)&&val(h,k)>0&&val(h,k)<h.goal;
+const pct=(h,k)=>k<h.created?0:done(h,k)?1:numeric(h)?Math.min(1,val(h,k)/h.goal):0;
+function streak(h){let k=today(),n=0;if(h.type!='quit'&&!done(h,k))k=add(k,-1);while(k>=h.created&&done(h,k)){n++;k=add(k,-1)}return n}
+function best(h){let b=0,c=0;for(let k=h.created;k<=today();k=add(k,1)){if(done(h,k)){c++;b=Math.max(b,c)}else c=0}return b}
+function tot(h){let c=0;for(let k=h.created;k<=today();k=add(k,1))if(done(h,k))c++;return c}
+function rate(h,n){let c=0,t=0;for(let i=0;i<n;i++){const k=add(today(),-i);if(k<h.created)break;t++;if(done(h,k))c++}return t?Math.round(c*100/t):0}
+
+/* পরিবর্তন */
+function setv(h,k,v){(L[h.id]=L[h.id]||{})[k]=v;if(!v)delete L[h.id][k];save();render()}
+function tap(h,k){
+  if(k>today())return toast('ভবিষ্যতের তারিখে লেখা যাবে না');
+  if(k<h.created)return toast('এটা অভ্যাস শুরুর আগের দিন');
+  if(h.type=='yn')setv(h,k,val(h,k)?0:1);
+  else if(h.type=='quit'){const s=isSlip(h,k);setv(h,k,s?0:-1);if(!s)toast('ঠিক আছে, আবার নতুন করে শুরু করো')}
+  else{const v=prompt(h.type=='time'?'কত মিনিট?':'কত?',val(h,k)||'');if(v===null)return;const n=parseFloat(String(v).replace(/[০-৯]/g,c=>'০১২৩৪৫৬৭৮৯'.indexOf(c)));setv(h,k,isFinite(n)&&n>0?n:0)}}
+const step=(h,k,d)=>{if(k>today())return;setv(h,k,Math.max(0,val(h,k)+d*(h.type=='time'?5:1)))};
+
+/* আজ */
+function card(h,i){
+  const k=sel,v=val(h,k),u=h.type=='time'?'মিনিট':h.unit||'';
+  if(k<h.created)return `<div class="hab dim" data-i="${i}"><div class="top" data-a="o"><b class="nm"></b><span class="m">শুরু ${D(h.created.split('-').reverse().join('-'))}</span></div></div>`;
+  const s=D(streak(h));let sub,ctl;
+  if(h.type=='yn'){sub=s+' দিনের স্ট্রিক';ctl=`<button class="big${done(h,k)?' on':''}" data-a="t" aria-label="সম্পন্ন চিহ্ন দাও">✓</button>`}
+  else if(h.type=='quit'){sub=s+' দিন চলছে';ctl=`<button class="${isSlip(h,k)?'bad':''}" data-a="t">${isSlip(h,k)?'ভুল হয়েছে · ফেরাও':'ভুল হয়েছে'}</button>`}
+  else{sub=D(v)+'/'+D(h.goal)+' '+u;ctl=`<div class="st"><button data-a="m" aria-label="কমাও">−</button><button class="val" data-a="t">${D(v)}</button><button data-a="p" aria-label="বাড়াও">+</button></div>`}
+  const bar=numeric(h)?`<div class="pb"><i style="width:${Math.round(pct(h,k)*100)}%"></i></div>`:'';
+  return `<div class="hab" data-i="${i}"><div class="top" data-a="o"><b class="nm"></b><span class="m">${sub}</span></div><div class="row2">${bar}${ctl}</div></div>`}
+function rToday(){
+  const t=today(),d=dt(sel),ds=H.filter(h=>sel>=h.created);
+  $('#dn').textContent=(sel==t?'আজ':WD[d.getDay()])+', '+D(p2(d.getDate())+'-'+p2(d.getMonth()+1));
+  $('#nx').disabled=sel>=t;
+  $('#sm').textContent=ds.length?D(ds.filter(h=>done(h,sel)).length)+'/'+D(ds.length)+' সম্পন্ন':'';
+  $('#hl').innerHTML=H.length?H.map(card).join(''):'<p class="m">এখনো কোনো অভ্যাস নেই। নিচের বাটনে চেপে শুরু করো।</p>';
+  names('#hl',H)}
+$('#hl').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const h=H[b.closest('.hab').dataset.i],a=b.dataset.a;
+  if(a=='o')open(h);else if(a=='t')tap(h,sel);else if(a=='p')step(h,sel,1);else if(a=='m')step(h,sel,-1)};
+$('#pv').onclick=()=>{sel=add(sel,-1);render()};
+$('#nx').onclick=()=>{if(sel<today()){sel=add(sel,1);render()}};
+
+/* পরিসংখ্যান */
+function rStats(){
+  const days=[...Array(7)].map((_,i)=>add(today(),i-6));
+  const ps=days.map(k=>{const a=H.filter(h=>k>=h.created);return a.length?a.reduce((s,h)=>s+pct(h,k),0)/a.length:0});
+  $('#wk').innerHTML=days.map((k,i)=>`<div><span>${D(Math.round(ps[i]*100))}%</span><i style="height:${Math.round(ps[i]*80)}px"></i><span>${WS[dt(k).getDay()]}</span></div>`).join('');
+  $('#sl').innerHTML=H.length?'<b>অভ্যাস অনুযায়ী</b>'+H.map((h,i)=>`<div class="row" data-i="${i}"><span class="nm"></span><span class="m">স্ট্রিক ${D(streak(h))} · ৩০ দিনে ${D(rate(h,30))}%</span></div>`).join(''):'<p class="m">অভ্যাস যোগ করলে এখানে পরিসংখ্যান আসবে।</p>';
+  names('#sl',H)}
+$('#sl').onclick=e=>{const r=e.target.closest('.row');if(r)open(H[r.dataset.i])};
+
+/* বিস্তারিত */
+function open(h){cur=h;cm=new Date();cm.setDate(1);$('#dv').hidden=false;rDetail()}
+function rDetail(){
+  const h=cur;if(!h)return;$('#dvn').textContent=h.name;
+  const y=cm.getFullYear(),m=cm.getMonth(),f=new Date(y,m,1,12).getDay(),nd=new Date(y,m+1,0).getDate();
+  let c=WS.map(x=>`<span>${x}</span>`).join('')+'<i></i>'.repeat(f);
+  for(let d=1;d<=nd;d++){const k=y+'-'+p2(m+1)+'-'+p2(d),cl=k>today()?'fu':k<h.created?'out':isSlip(h,k)?'bad':done(h,k)?'ok':part(h,k)?'pt':'';c+=`<button class="cd ${cl}" data-k="${k}">${D(d)}</button>`}
+  const w=[...Array(7)].map((_,i)=>add(today(),i-6));
+  $('#dvb').innerHTML=`<div class="gr"><div><b>${D(streak(h))}</b><span>বর্তমান স্ট্রিক (দিন)</span></div><div><b>${D(best(h))}</b><span>সেরা স্ট্রিক (দিন)</span></div><div><b>${D(rate(h,30))}%</b><span>গত ৩০ দিনে সম্পন্ন</span></div><div><b>${D(tot(h))}</b><span>মোট সম্পন্ন দিন</span></div></div>
+<div class="card"><div class="dh"><button data-mn="-1" aria-label="আগের মাস">‹</button><b>${BM[m]} ${D(y)}</b><button data-mn="1" aria-label="পরের মাস">›</button></div><div class="cal">${c}</div><p class="m">যেকোনো দিনে ট্যাপ করে হিসাব বদলাতে পারো।</p></div>
+<div class="card"><b>গত ৭ দিন</b><div class="wb" style="margin-top:10px">${w.map(k=>`<div><i style="height:${Math.round(pct(h,k)*80)}px"></i><span>${WS[dt(k).getDay()]}</span></div>`).join('')}</div></div>
+<button class="wide" data-ed="1">সম্পাদনা</button><button class="wide bad" data-del="1">মুছে ফেলো</button>`}
+$('#dvb').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.k)tap(cur,b.dataset.k);
+  else if(b.dataset.mn){cm.setMonth(cm.getMonth()+ +b.dataset.mn);rDetail()}
+  else if(b.dataset.ed)form(cur);
+  else if(b.dataset.del&&confirm('এই অভ্যাস আর এর সব হিসাব মুছে যাবে। মুছবে?')){H=H.filter(x=>x!=cur);delete L[cur.id];cur=null;save();$('#dv').hidden=true;render()}};
+$('#bk').onclick=()=>{$('#dv').hidden=true;cur=null};
+
+/* ফর্ম */
+const ftT=()=>{const t=$('#ft').value;$('#gw').hidden=!(t=='num'||t=='time');$('#uw').hidden=t!='num';$('#fl').textContent=t=='time'?'দৈনিক লক্ষ্য (মিনিট)':'দৈনিক লক্ষ্য';$('#fcl').textContent=t=='quit'?'কবে থেকে শুরু (ভুল ছাড়া দিন গোনা শুরু)':'শুরুর তারিখ'};
+function form(h){ed=h;$('#fm').hidden=false;$('#ftt').textContent=h?'অভ্যাস সম্পাদনা':'নতুন অভ্যাস';$('#fn').value=h?h.name:'';$('#ft').value=h?h.type:'yn';$('#ft').disabled=!!h;$('#fg').value=h&&numeric(h)?h.goal:'';$('#fu').value=h?h.unit||'':'';$('#fc').value=h?h.created:today();$('#fc').max=today();ftT()}
+$('#ft').onchange=ftT;$('#add').onclick=()=>form(null);$('#fx').onclick=()=>$('#fm').hidden=true;
+$('#fs').onclick=()=>{
+  const n=$('#fn').value.trim(),t=$('#ft').value,g=+$('#fg').value,c=$('#fc').value||today();
+  if(!n)return toast('নাম লেখো');
+  if((t=='num'||t=='time')&&!(g>0))return toast('লক্ষ্যের সংখ্যা দাও');
+  if(c>today())return toast('শুরুর তারিখ আজকের পরে হতে পারবে না');
+  const o={name:n,type:t,goal:g||1,unit:t=='num'?$('#fu').value.trim():'',created:c};
+  if(ed)Object.assign(ed,o,{type:ed.type});else H.push(Object.assign({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6)},o));
+  save();$('#fm').hidden=true;render()};
+
+/* ব্যাকআপ */
+$('#ex').onclick=async()=>{
+  const f=new File([JSON.stringify({v:1,H,L})],'habit-backup-'+today()+'.json',{type:'application/json'});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e.name=='AbortError')return}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)};
+$('#rf').onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;
+  try{const j=JSON.parse(await f.text()),hh=(j.H||[]).filter(h=>h&&h.id&&h.name&&['yn','num','time','quit'].includes(h.type)&&/^\d{4}-\d\d-\d\d$/.test(h.created));
+    if(!hh.length&&!confirm('ফাইলে কোনো অভ্যাস নেই। তবুও বর্তমান সব ডেটা বদলাবে?'))throw 0;
+    if(!j.L||typeof j.L!='object')throw 0;
+    if(confirm('বর্তমান সব ডেটা বদলে এই ব্যাকআপ বসানো হবে। ঠিক আছে?')){H=hh;L=j.L;save();render();toast('রিস্টোর হয়েছে')}}
+  catch(x){toast('ফাইলটা ঠিক নেই')}
+  e.target.value=''};
+const bnT=()=>$('#bn').textContent='বাংলা সংখ্যা: '+(bn?'চালু':'বন্ধ');
+$('#bn').onclick=()=>{bn=!bn;LS.s('bn',bn?'1':'0');bnT();render()};
+
+/* সাধারণ */
+function render(){rToday();rStats();if(cur&&!$('#dv').hidden)rDetail()}
+function tabTo(t){tab=t;['today','stats','bk'].forEach(x=>$('#t_'+x).hidden=x!=t);document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t==t));render()}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>tabTo(b.dataset.t));
+bnT();tabTo('today');
+</script>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
+</body></html>
