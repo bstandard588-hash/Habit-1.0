@@ -54,6 +54,8 @@ input,select{width:100%;box-sizing:border-box;padding:11px;border-radius:12px;bo
 .wide{width:100%;padding:12px;margin-top:8px}
 .row{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer}
 #ts{position:fixed;top:calc(env(safe-area-inset-top,0px) + 12px);left:50%;transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:8px 16px;border-radius:999px;font-size:14px;z-index:9;max-width:90%;text-align:center}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:300px;margin:0 auto 10px}
+.pad button{height:60px;font-size:24px;border-radius:16px}
 [hidden]{display:none!important}
 </style></head><body>
 <div class="app">
@@ -71,6 +73,7 @@ input,select{width:100%;box-sizing:border-box;padding:11px;border-radius:12px;bo
 <div class="card"><b>ব্যাকআপ</b><p class="m">ফাইলে সেভ করে রাখলে ফোন বদলালেও ডেটা ফিরিয়ে আনা যাবে। ফাইলে তোমার অভ্যাসের নাম থাকে, তাই নিরাপদ জায়গায় রেখো।</p><button class="wide pri" id="ex">ব্যাকআপ ফাইল সেভ/শেয়ার করো</button>
 <label for="rf">ব্যাকআপ ফাইল থেকে রিস্টোর</label><input type="file" id="rf" accept=".json,application/json"></div>
 <div class="card"><b>সেটিংস</b><button class="wide" id="bn"></button></div>
+<div class="card"><b>পিন লক</b><p class="m" id="pm"></p><button class="wide" id="pb"></button><button class="wide" id="pc" hidden>পিন বদলাও</button></div>
 <div class="card"><p class="m">সব ডেটা শুধু এই ফোনের ব্রাউজারে জমা থাকে, কোথাও পাঠানো হয় না। ব্রাউজারের ডেটা মুছলে বা অ্যাপ আনইনস্টল করলে হারিয়ে যাবে, তাই নিয়মিত ব্যাকআপ রেখো।</p></div>
 </section>
 </main>
@@ -89,6 +92,13 @@ input,select{width:100%;box-sizing:border-box;padding:11px;border-radius:12px;bo
 <div id="uw"><label for="fu">একক (যেমন গ্লাস, পৃষ্ঠা)</label><input id="fu" maxlength="20"></div>
 <label for="fc" id="fcl">শুরুর তারিখ</label><input id="fc" type="date">
 <button class="wide pri" id="fs">সংরক্ষণ</button><button class="wide" id="fx">বাতিল</button>
+</div></div>
+<div class="ov" id="lk" hidden style="z-index:10"><div style="text-align:center">
+<b id="lkt" style="font-size:20px;display:block;margin-top:40px"></b>
+<div id="lkd" style="font-size:32px;letter-spacing:10px;min-height:48px;margin:16px 0"></div>
+<p class="m" id="lkm" style="min-height:20px"></p>
+<div class="pad" id="pd"></div>
+<button class="wide" id="lkc" hidden>বাতিল</button><button class="wide" id="lkf">পিন ভুলে গেছি</button>
 </div></div>
 <div id="ts" hidden></div>
 
@@ -214,7 +224,45 @@ $('#bn').onclick=()=>{bn=!bn;LS.s('bn',bn?'1':'0');bnT();render()};
 function render(){rToday();rStats();if(cur&&!$('#dv').hidden)rDetail()}
 function tabTo(t){tab=t;['today','stats','bk'].forEach(x=>$('#t_'+x).hidden=x!=t);document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t==t));render()}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>tabTo(b.dataset.t));
-bnT();tabTo('today');
+/* পিন লক */
+let pinD=null,en='',pmd='unlock',tmp='',fails=0,hid=0,wait=0;
+try{pinD=JSON.parse(LS.g('pin')||'null')}catch(e){}
+const sec=()=>!!(window.crypto&&crypto.subtle);
+const hexR=()=>[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join('');
+async function hp(pin,salt){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pin),'PBKDF2',false,['deriveBits']);
+  return [...new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',salt:new TextEncoder().encode(salt),iterations:100000,hash:'SHA-256'},k,256))].map(x=>x.toString(16).padStart(2,'0')).join('')}
+function pinUi(){const on=!!pinD;
+  $('#pm').textContent=sec()?(on?'পিন চালু আছে, অ্যাপ খুললে পিন লাগবে। ':'অন্য কেউ ফোনে অ্যাপ খুললে যাতে অভ্যাস দেখতে না পায়, তার জন্য পিন দিতে পারো। ')+'এটা সাধারণ আড়াল, ডেটা এনক্রিপ্ট হয় না।':'এই ব্রাউজারে পিন লক সমর্থিত নয়।';
+  $('#pb').textContent=on?'পিন বন্ধ করো':'পিন সেট করো';$('#pb').hidden=!sec();$('#pc').hidden=!on}
+function lkR(){
+  const T={unlock:'পিন দাও',new1:'নতুন পিন দাও (৪-৬ সংখ্যা)',new2:'আবার একই পিন দাও',off:'পিন বন্ধ করতে বর্তমান পিন দাও',chg:'আগে বর্তমান পিন দাও'};
+  $('#lkt').textContent=T[pmd];$('#lkd').textContent='●'.repeat(en.length);$('#lkc').hidden=pmd=='unlock';$('#lkf').hidden=pmd!='unlock';
+  $('#pd').innerHTML=['1','2','3','4','5','6','7','8','9','⌫','0','✓'].map(k=>`<button data-p="${k}">${k=='⌫'||k=='✓'?k:D(k)}</button>`).join('')}
+function lock(m){pmd=m;en='';tmp='';$('#lkm').textContent='';$('#lk').hidden=false;lkR()}
+async function sub(){
+  if(pmd=='new1'){if(en.length<4){$('#lkm').textContent='কমপক্ষে ৪ সংখ্যা দাও';return}tmp=en;en='';pmd='new2';lkR();return}
+  if(pmd=='new2'){
+    if(en!=tmp){$('#lkm').textContent='মিলছে না, আবার চেষ্টা করো';en='';pmd='new1';lkR();return}
+    const s=hexR();pinD={s,h:await hp(en,s),n:en.length};LS.s('pin',JSON.stringify(pinD));$('#lk').hidden=true;pinUi();toast('পিন সেট হয়েছে');return}
+  const ok=await hp(en,pinD.s)==pinD.h;
+  if(!ok){fails++;en='';if(fails>=5){wait=Date.now()+30000;fails=0;$('#lkm').textContent='অনেকবার ভুল। ৩০ সেকেন্ড পরে চেষ্টা করো।'}else $('#lkm').textContent='ভুল পিন';lkR();return}
+  fails=0;
+  if(pmd=='unlock'){$('#lk').hidden=true}
+  else if(pmd=='off'){pinD=null;LS.s('pin','null');$('#lk').hidden=true;pinUi();toast('পিন বন্ধ হয়েছে')}
+  else if(pmd=='chg'){en='';pmd='new1';lkR()}}
+$('#pd').onclick=async e=>{
+  const b=e.target.closest('[data-p]');if(!b||Date.now()<wait)return;const k=b.dataset.p;
+  if(k=='✓'){await sub();return}
+  if(k=='⌫')en=en.slice(0,-1);else if(en.length<6)en+=k;
+  $('#lkm').textContent='';lkR();
+  if(pinD&&pmd!='new1'&&pmd!='new2'&&en.length==pinD.n)await sub()};
+$('#pb').onclick=()=>lock(pinD?'off':'new1');
+$('#pc').onclick=()=>lock('chg');
+$('#lkc').onclick=()=>$('#lk').hidden=true;
+$('#lkf').onclick=()=>{if(confirm('পিন ভুলে গেলে রিসেট করতে সব অভ্যাস ও হিসাব মুছে ফেলতে হবে। ব্যাকআপ ফাইল থাকলে পরে রিস্টোর করতে পারবে। মুছে রিসেট করবে?')){H=[];L={};save();pinD=null;LS.s('pin','null');$('#lk').hidden=true;pinUi();render()}};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)hid=Date.now();else if(pinD&&sec()&&Date.now()-hid>30000&&$('#lk').hidden)lock('unlock')});
+
+bnT();pinUi();tabTo('today');if(pinD&&sec())lock('unlock');
 </script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
 </body></html>
